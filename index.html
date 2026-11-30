@@ -1155,6 +1155,9 @@
     .pcard-thumb .pcard-live, .pcard-thumb .pcard-cat, .pcard-new { z-index: 1; }
     .pcard-new { position: absolute; bottom: 10px; left: 12px; font-size: 0.52rem; letter-spacing: 0.14em;
       text-transform: uppercase; color: #05070c; background: var(--pc); padding: 3px 6px; border-radius: 2px; font-weight: 800; }
+    .pcard-oss { position: absolute; bottom: 10px; left: 12px; z-index: 1; font-size: 0.52rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #fff; background: rgba(0,0,0,0.72); border: 1px solid var(--pc);
+      padding: 3px 6px; border-radius: 2px; font-weight: 700; }
     .pcard-date { float: right; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
     .pcard-glyph { position: relative; font-size: 2.6rem; color: var(--pc); line-height: 1;
       text-shadow: 0 0 26px var(--pc); }
@@ -1374,7 +1377,7 @@
         </div>
         <div class="stat" style="grid-column: span 3; border-color: rgba(0,245,255,0.2);">
           <p style="font-style: italic; color: var(--muted2); font-size: 0.88rem; line-height: 1.8;">
-            "Building at the intersection of code, design, and creativity — from trading bots to websites to digital art."
+            "Building at the intersection of code, design, and creativity — from AI agents to websites, games and digital art."
           </p>
         </div>
       </div>
@@ -1388,8 +1391,7 @@
       <h2>Explore by <span class="accent">Category</span></h2>
     </div>
     <div class="cap-grid reveal-up">
-      <button class="cap-tile" data-jump="web"      style="--tc:#a855f7;"><span class="cap-glyph">&#10095;</span>Web<span class="cap-count">9 projects</span></button>
-      <button class="cap-tile" data-jump="crypto"   style="--tc:#ff003c;"><span class="cap-glyph">&#8383;</span>Crypto<span class="cap-count">7 projects</span></button>
+      <button class="cap-tile" data-jump="web"      style="--tc:#a855f7;"><span class="cap-glyph">&#10095;</span>Web<span class="cap-count">8 projects</span></button>
       <button class="cap-tile" data-jump="ai"       style="--tc:#00ffa3;"><span class="cap-glyph">&#10022;</span>AI<span class="cap-count">3 projects</span></button>
       <button class="cap-tile" data-jump="security" style="--tc:#ff6b00;"><span class="cap-glyph">&#9889;</span>Security<span class="cap-count">7 projects</span></button>
       <button class="cap-tile" data-jump="tools"    style="--tc:#00f5ff;"><span class="cap-glyph">&#9881;</span>Tools<span class="cap-count">4 projects</span></button>
@@ -1409,7 +1411,6 @@
       <div class="filter-pills" id="filterPills">
         <button class="pill active" data-cat="all">All</button>
         <button class="pill" data-cat="web">Web</button>
-        <button class="pill" data-cat="crypto">Crypto</button>
         <button class="pill" data-cat="ai">AI</button>
         <button class="pill" data-cat="security">Security</button>
         <button class="pill" data-cat="tools">Tools</button>
@@ -1998,6 +1999,24 @@
         bandwidth:'shots/bandwidth.jpg', deckgateway:'shots/deckgateway.jpg', routerqos:'shots/routerqos.jpg',
         ditto:'shots/ditto.jpg', comicui:'shots/comicui.jpg', comicscraper:'shots/comicscraper.jpg', omencontrol:'shots/omencontrol.jpg',
       };
+      // Hidden for now (kept here so they can be switched back on).
+      const HIDDEN = new Set(['supreme', 'cryptoterminal', 'stormchaser', 'stormbreaker', 'cryptodeck',
+                              'tradebot', 'solanabot', 'cryptowidget']);
+      for (let i = PROJECTS.length - 1; i >= 0; i--) if (HIDDEN.has(PROJECTS[i].id)) PROJECTS.splice(i, 1);
+      // Other people's open-source projects that I run: credited, never presented as my own work.
+      const OPEN_SOURCE = {
+        odysseus:      { by: 'pewdiepie-archdaemon', url: 'https://github.com/pewdiepie-archdaemon/odysseus' },
+        worldwideview: { by: 'silvertakana',         url: 'https://github.com/silvertakana/worldwideview' },
+        moneyprinter:  { by: 'harry0703',            url: 'https://github.com/harry0703/MoneyPrinterTurbo' },
+        ditto:         { by: 'ion-design',           url: 'https://github.com/ion-design/ditto.site' },
+      };
+      PROJECTS.forEach(p => {
+        const oss = OPEN_SOURCE[p.id];
+        if (!oss) return;
+        p.oss = oss;
+        p.code = p.code || oss.url;
+        p.blurb = `Open-source project by ${oss.by}, not built by me. ${p.blurb}`;
+      });
       PROJECTS.forEach(p => { p.date = DATES[p.id] || '2026-01-01'; if (THUMBS[p.id]) p.thumb = THUMBS[p.id]; });
       PROJECTS.sort((a, b) => b.date.localeCompare(a.date));
       const newest = cat => PROJECTS.find(p => p.cat === cat)?.date || '';
@@ -2033,7 +2052,9 @@
         card.innerHTML = `
           <div class="pcard-thumb${p.thumb ? ' has-shot' : ''}">${p.thumb
             ? `<img class="pcard-shot" src="${p.thumb}" alt="${p.name} screenshot" loading="lazy">`
-            : `<span class="pcard-glyph">${meta.glyph}</span>`}${liveBadge}<span class="pcard-cat">${meta.label}</span>${p.date >= NEW_CUTOFF ? '<span class="pcard-new">New</span>' : ''}</div>
+            : `<span class="pcard-glyph">${meta.glyph}</span>`}${liveBadge}<span class="pcard-cat">${meta.label}</span>${p.oss
+            ? `<span class="pcard-oss">Open source · by ${p.oss.by}</span>`
+            : p.date >= NEW_CUTOFF ? '<span class="pcard-new">New</span>' : ''}</div>
           <div class="pcard-body"><span class="pcard-date">${fmtDate(p.date)}</span><h3>${p.name}</h3><p>${p.blurb}</p><div class="pcard-tags">${tagsHtml}</div></div>
           <div class="pcard-foot"><button class="pcard-launch">${action}</button></div>`;
         const open = () => openDemo(p, meta);
