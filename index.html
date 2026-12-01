@@ -1835,11 +1835,11 @@
             ['prompt','$ '] ] } },
 
         // ── AI ───────────────────────────────────────────────────────────────
-        { id:'odysseus', name:'Odysseus', cat:'ai', tags:['Python','FastAPI','React','ChromaDB','MCP'],
-          blurb:'A self-hosted, local-first AI workspace — chat with local or API models, run agents with MCP tools, deep research, persistent memory, notes, calendar and email, all on your own machine.',
+        { id:'odysseus', name:'Zero', cat:'ai', tags:['Python','FastAPI','Obsidian','ChromaDB','MCP'],
+          blurb:'My customised build of the Odysseus AI workspace. I added Obsidian vault integration so it knows my projects and can search, read and write my notes, passwordless local login, and newer Claude models.',
           demo:{type:'video', base:'media/odysseus/', clips:[['Chat','chat'],['Deep research','research'],['Model compare','compare'],['Documents','document'],['Notes','notes'],['Gallery','gallery'],['Themes','theme']]} },
-        { id:'worldwideview', name:'WorldWideView', cat:'ai', tags:['Next.js','CesiumJS','TypeScript','PostgreSQL'],
-          blurb:'Open-source geospatial intelligence platform — live data fused onto a photorealistic 3D globe, plugin-driven, with horizon culling and an optional MCP server for LLM access.',
+        { id:'worldwideview', name:'Oracle', cat:'ai', tags:['Next.js','CesiumJS','TypeScript','Electron'],
+          blurb:'My edition of an open-source geospatial platform: live data on a 3D globe. I added Iron Man and Spider-Man HUD themes with a holographic globe, an Electron desktop app for the Steam Deck, a landing page, map labels and persistent plugins.',
           demo:{type:'globe', feed:[
             '[ live ] 1,284 entities tracked — horizon-culled',
             '[ air ] flight tracks ingested • [ sea ] AIS vessels online',
@@ -2005,11 +2005,12 @@
       for (let i = PROJECTS.length - 1; i >= 0; i--) if (HIDDEN.has(PROJECTS[i].id)) PROJECTS.splice(i, 1);
       // Other people's open-source projects that I run: credited, never presented as my own work.
       const OPEN_SOURCE = {
-        odysseus:      { by: 'pewdiepie-archdaemon', url: 'https://github.com/pewdiepie-archdaemon/odysseus' },
-        worldwideview: { by: 'silvertakana',         url: 'https://github.com/silvertakana/worldwideview' },
         moneyprinter:  { by: 'harry0703',            url: 'https://github.com/harry0703/MoneyPrinterTurbo' },
         ditto:         { by: 'ion-design',           url: 'https://github.com/ion-design/ditto.site' },
       };
+      // My own builds on top of open-source projects: the base is credited on the card.
+      const BUILT_ON = { odysseus: 'Odysseus', worldwideview: 'WorldWideView' };
+      PROJECTS.forEach(p => { if (BUILT_ON[p.id]) p.builtOn = BUILT_ON[p.id]; });
       PROJECTS.forEach(p => {
         const oss = OPEN_SOURCE[p.id];
         if (!oss) return;
@@ -2054,6 +2055,7 @@
             ? `<img class="pcard-shot" src="${p.thumb}" alt="${p.name} screenshot" loading="lazy">`
             : `<span class="pcard-glyph">${meta.glyph}</span>`}${liveBadge}<span class="pcard-cat">${meta.label}</span>${p.oss
             ? `<span class="pcard-oss">Open source · by ${p.oss.by}</span>`
+            : p.builtOn ? `<span class="pcard-oss">Built on ${p.builtOn} · open source</span>`
             : p.date >= NEW_CUTOFF ? '<span class="pcard-new">New</span>' : ''}</div>
           <div class="pcard-body"><span class="pcard-date">${fmtDate(p.date)}</span><h3>${p.name}</h3><p>${p.blurb}</p><div class="pcard-tags">${tagsHtml}</div></div>
           <div class="pcard-foot"><button class="pcard-launch">${action}</button></div>`;
@@ -2276,7 +2278,7 @@
 
         globe(p, body, reg) {
           const wrap = document.createElement('div'); wrap.className = 'demo-globe';
-          wrap.innerHTML = `<div class="dg-label">WorldWideView — live</div><canvas></canvas><div class="dg-feed">${p.demo.feed.map(f => f).join('<br>')}</div>`;
+          wrap.innerHTML = `<div class="dg-label">${p.name} — live</div><canvas></canvas><div class="dg-feed">${p.demo.feed.map(f => f).join('<br>')}</div>`;
           body.appendChild(wrap);
           const cv = wrap.querySelector('canvas'), ctx = cv.getContext('2d');
           let alive = true, raf, ang = 0;
